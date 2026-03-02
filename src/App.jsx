@@ -204,21 +204,18 @@ export default function Nexus() {
     apiHistory.push({ role: "user", content: apiContent });
 
     try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          max_tokens: 1000,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...apiHistory],
+          messages: apiHistory,
+          system: SYSTEM_PROMPT,
+          apiKey,
         }),
       });
       const json = await res.json();
-      if (json.error) throw new Error(json.error.message || JSON.stringify(json.error));
-      const reply = json.choices?.[0]?.message?.content || "No response.";
+      if (json.error) throw new Error(json.error);
+      const reply = json.reply || "No response.";
       setMsgs([...newMsgs, { role: "assistant", content: reply }]);
     } catch (e) {
       setApiErr("API error: " + (e.message || "connection failed"));
